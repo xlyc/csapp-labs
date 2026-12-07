@@ -1,8 +1,8 @@
-/* 
- * CS:APP Data Lab 
- * 
- * <Please put your name and userid here>
- * 
+/*
+ * CS:APP Data Lab
+ *
+ * xlyc
+ *
  * bits.c - Source file with your solutions to the Lab.
  *          This is the file you will hand in to your instructor.
  *
@@ -10,7 +10,7 @@
  * compiler. You can still use printf for debugging without including
  * <stdio.h>, although you might get a compiler warning. In general,
  * it's not good practice to ignore compiler warnings, but in this
- * case it's OK.  
+ * case it's OK.
  */
 
 #if 0
@@ -132,42 +132,42 @@ NOTES:
  *      the correct answers.
  */
 
-
 #endif
-//1
-/* 
- * bitXor - x^y using only ~ and & 
+// 1
+/*
+ * bitXor - x^y using only ~ and &
  *   Example: bitXor(4, 5) = 1
  *   Legal ops: ~ &
  *   Max ops: 14
  *   Rating: 1
  */
 int bitXor(int x, int y) {
-  return 2;
+    int res = ~(~(~x & y) & ~(x & ~y));
+    return res;
 }
-/* 
- * tmin - return minimum two's complement integer 
+/*
+ * tmin - return minimum two's complement integer
  *   Legal ops: ! ~ & ^ | + << >>
  *   Max ops: 4
  *   Rating: 1
  */
 int tmin(void) {
-
-  return 2;
-
+    return 1 << 31;
 }
-//2
+// 2
 /*
  * isTmax - returns 1 if x is the maximum, two's complement number,
- *     and 0 otherwise 
+ *     and 0 otherwise
  *   Legal ops: ! ~ & ^ | +
  *   Max ops: 10
  *   Rating: 1
  */
 int isTmax(int x) {
-  return 2;
+    int flag1 = !((x + 1) ^ (~x));
+    int flag2 = !!(x + 1);
+    return flag1 & flag2;
 }
-/* 
+/*
  * allOddBits - return 1 if all odd-numbered bits in word set to 1
  *   where bits are numbered from 0 (least significant) to 31 (most significant)
  *   Examples allOddBits(0xFFFFFFFD) = 0, allOddBits(0xAAAAAAAA) = 1
@@ -176,20 +176,25 @@ int isTmax(int x) {
  *   Rating: 2
  */
 int allOddBits(int x) {
-  return 2;
+    int mask = 0xAA,flag;
+    mask = (mask<<8) + mask;
+    mask = (mask<<16) + mask;
+    flag = !((x & mask) ^ mask);
+    return flag;
 }
-/* 
- * negate - return -x 
+/*
+ * negate - return -x
  *   Example: negate(1) = -1.
  *   Legal ops: ! ~ & ^ | + << >>
  *   Max ops: 5
  *   Rating: 2
  */
 int negate(int x) {
-  return 2;
+    int res = ~x + 1;
+    return res;
 }
-//3
-/* 
+// 3
+/*
  * isAsciiDigit - return 1 if 0x30 <= x <= 0x39 (ASCII codes for characters '0' to '9')
  *   Example: isAsciiDigit(0x35) = 1.
  *            isAsciiDigit(0x3a) = 0.
@@ -199,39 +204,66 @@ int negate(int x) {
  *   Rating: 3
  */
 int isAsciiDigit(int x) {
-  return 2;
+    int mask, flag1, flag2;
+    mask = 1 << 31;
+    flag1 = !((~0x30 + 1 + x) & mask);
+    flag2 = !((~x + 1 + 0x39) & mask);
+    return flag1 & flag2;
 }
-/* 
- * conditional - same as x ? y : z 
+/*
+ * conditional - same as x ? y : z
  *   Example: conditional(2,4,5) = 4
  *   Legal ops: ! ~ & ^ | + << >>
  *   Max ops: 16
  *   Rating: 3
  */
 int conditional(int x, int y, int z) {
-  return 2;
+    int mask = ~(!!x) + 1;
+    int res = (y & mask) | (z & ~mask);
+    return res;
 }
-/* 
- * isLessOrEqual - if x <= y  then return 1, else return 0 
+/*
+ * isLessOrEqual - if x <= y  then return 1, else return 0
  *   Example: isLessOrEqual(4,5) = 1.
  *   Legal ops: ! ~ & ^ | + << >>
  *   Max ops: 24
  *   Rating: 3
  */
 int isLessOrEqual(int x, int y) {
-  return 2;
+    int mask = 1 << 31;
+    int nege_x = ~x + 1;
+    int flag1 = !((nege_x + y) & mask);
+
+    // if(-x == y) flag2=1; else flag2=0;
+    int flag2 = !(nege_x ^ y);
+
+    // if(x>=0 && y<0) flag3=0; else flag3=1;
+    int flag3 = !(!(mask & x) & !!(mask & y));
+
+    // if(x<0 && y>=0) flag4=1; else flag4=0;
+    int flag4 = !(mask & y) & !!(mask & x);
+
+    return (flag1 | flag2 | flag4) & flag3;
 }
-//4
-/* 
- * logicalNeg - implement the ! operator, using all of 
+// 4
+/*
+ * logicalNeg - implement the ! operator, using all of
  *              the legal operators except !
  *   Examples: logicalNeg(3) = 0, logicalNeg(0) = 1
  *   Legal ops: ~ & ^ | + << >>
  *   Max ops: 12
- *   Rating: 4 
+ *   Rating: 4
  */
 int logicalNeg(int x) {
-  return 2;
+    // 提取+x,-x的符号位(注意这里是算术右移)，一般情况这两者的和
+    // ==0，则x=0；==-1，则x!=0
+    // 特殊情况就是 TMIN ，其 -TMIN=~TMIN+1=TMIN，故符号位的和为 -2
+    // 用flag3可排除TMIN的情况：if(x==TMIN) flag1&flag2=-1; else ...=0;
+    int flag1 = x >> 31;
+    int flag2 = (~x + 1) >> 31;
+    int flag3 = ~(flag1 & flag2) + 1;
+    int res = flag1 + flag2 + 1 + flag3;
+    return res;
 }
 /* howManyBits - return the minimum number of bits required to represent x in
  *             two's complement
@@ -246,10 +278,42 @@ int logicalNeg(int x) {
  *  Rating: 4
  */
 int howManyBits(int x) {
-  return 0;
+    // x < 0，假设从左往右第一个0在k位，则 bit_need = k+1
+    // x > 0，假设从左往右第一个1在k位，则 bit_need = k+1
+    // 将负数取反后，可认为现在的都是正数，不影响负数需要的最小位数判断
+    // 也就是说要找到一个正确的划分1，这个1的左侧全是0。这个1即为从x最高位到最低位第一个1
+
+    // 利用x>>31构造全0或者全1，x>=0则mask为0;x<0则mask为111...111，-1
+    int mask, handle_0, flag1, flag2, flag3, flag4, flag5;
+    mask = x >> 31;
+    x = (~x & mask) | (x & ~mask);
+    // handle = x==0? -1 : 0;  为了处理x=0时直接+2会输出2，需要纠正其为1
+    handle_0 = ~(!(x ^ 0)) + 1;
+
+    // flag1= 高16位有1? 1 : 0
+    flag1 = !!(x >> 16);
+    x = x >> (flag1 << 4);
+    // 这里很巧妙：
+    // - 如果x高16位有1，那么x会右移16舍弃低16位，现在flag2= 高8位有1? 1:0
+    // - 如果x高16位全是0，那么x不变，现在flag2= 高24位有1? 1:0
+    flag2 = !!(x >> 8);
+    x = x >> (flag2 << 3);
+    flag3 = !!(x >> 4);
+    x = x >> (flag3 << 2);
+    flag4 = !!(x >> 2);
+    x = x >> (flag4 << 1);
+    flag5 = !!(x >> 1);
+    x = x >> flag5;
+
+    // 最后bit_need的计算方式是：
+    // 如果高16位有1，那么意味着分界1不在低16位，故x最小位数表示肯定有低16位，bit_need=16;
+    // 如果高8位有1，那么意味着分界1不在低24位，故x最小位数表示肯定有低24位，bit_need=16+8;
+    // ......
+    // 最后还需要分界1 和 符号位这两位，bit_need+=2；（注意，如果x==0那么需要+2-1=1）
+    return (flag1 << 4) + (flag2 << 3) + (flag3 << 2) + (flag4 << 1) + flag5 + 2 + handle_0;
 }
-//float
-/* 
+// float
+/*
  * floatScale2 - Return bit-level equivalent of expression 2*f for
  *   floating point argument f.
  *   Both the argument and result are passed as unsigned int's, but
@@ -261,9 +325,28 @@ int howManyBits(int x) {
  *   Rating: 4
  */
 unsigned floatScale2(unsigned uf) {
-  return 2;
+    // 用分支处理是合理的，因为底层硬件也是对 denorm,norm,特殊值 分情况处理的
+    unsigned sign_bit = uf>>31;
+    unsigned exp = (uf>>23) & ((1<<8) - 1);
+    unsigned frac = uf & ((1<<23)-1);
+    // ∞*2=∞，NaN*2=NaN
+    if(exp == 0xFF) return uf; 
+    else if(exp == 0) frac<<=1;
+        // 如果左移后进位到第23位(即 1<=M<2),由denorm变为norm (1.frac')：
+        // E保持 1-Bias 不变!只需将exp从0变为1,并清除第23位的显式1(交给norm隐含的前导1)       
+        // 所以这里直接带着进位加回去就行！frac在第23位(位从0开始)的进位1一加,就相当于exp+1从0变1了
+    else {
+        exp++;
+        // overflow为∞，注意∞的frac为0
+        if(exp == 0xFF) {
+            exp = 0xFF;
+            frac = 0;
+        }
+    }
+    // +- 运算优先级比移位高，要加括号
+    return (sign_bit<<31) + (exp<<23) + frac;
 }
-/* 
+/*
  * floatFloat2Int - Return bit-level equivalent of expression (int) f
  *   for floating point argument f.
  *   Argument is passed as unsigned int, but
@@ -276,9 +359,29 @@ unsigned floatScale2(unsigned uf) {
  *   Rating: 4
  */
 int floatFloat2Int(unsigned uf) {
-  return 2;
+    unsigned sign_bit = uf>>31;
+    unsigned exp = (uf>>23) & ((1<<8) - 1);
+    unsigned frac = uf & ((1<<23)-1);
+    
+    if(exp==0xFF) return 0x80000000u;
+    else if(exp==0 || exp<127) return 0;
+    else {
+        // E = exp-bias = exp-0x7F,bias = 0111 1111
+        // 只保留frac最高的E位，再加上前导1(权重为 2^E),这是res的绝对值
+        unsigned E = exp - 0x7F;
+        int abs_res;
+        // 注意E的范围。(1.frac)*2^E (即为小数点右移E位)即为abs_int
+        // 32位int能表示的范围为 [-2^31, 2^31-1],除了TMIN(1000...0000)外 abs<=2^31-1
+        // 所以除TMIN外，二进制最高位的1只能最多出现在第30位，又因为本身超出范围就返回TMIN，所以刚好覆盖特殊情况 
+        if(E>=31) return 0x80000000u;
+        else if(E>23 && E<31) abs_res = (1<<E) + (frac<<(E-23)); 
+        else abs_res = (1<<E) + (frac>>(23-E));
+
+        if(sign_bit) return ~abs_res+1;
+        else return abs_res;
+    }
 }
-/* 
+/*
  * floatPower2 - Return bit-level equivalent of the expression 2.0^x
  *   (2.0 raised to the power x) for any 32-bit integer x.
  *
@@ -286,11 +389,18 @@ int floatFloat2Int(unsigned uf) {
  *   representation as the single-precision floating-point number 2.0^x.
  *   If the result is too small to be represented as a denorm, return
  *   0. If too large, return +INF.
- * 
- *   Legal ops: Any integer/unsigned operations incl. ||, &&. Also if, while 
- *   Max ops: 30 
+ *
+ *   Legal ops: Any integer/unsigned operations incl. ||, &&. Also if, while
+ *   Max ops: 30
  *   Rating: 4
  */
 unsigned floatPower2(int x) {
-    return 2;
+    // 最后一题是纯数学推导，详情请见00-notes下01-datalab的内容
+    unsigned sign_bit=0, exp=0, frac=0;
+
+    if(x>=-149 && x<=-127) frac = 1<<(x+149); 
+    else if(x>=-126 && x<=127) exp = x+127;
+    else if(x>127) exp = 0xFF;
+
+    return (sign_bit<<31) + (exp<<23) + frac;
 }

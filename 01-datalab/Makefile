@@ -2,7 +2,8 @@
 # Makefile that builds btest and other helper programs for the CS:APP data lab
 # 
 CC = gcc
-CFLAGS = -O -Wall -m32
+# 修改 -O 为 -g (Generate debug information)，关闭优化防止变量被优化导致gdb debug受阻
+CFLAGS = -g -Wall -m32 
 LIBS = -lm
 
 all: btest fshow ishow
